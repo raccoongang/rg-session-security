@@ -1,0 +1,87 @@
+[project]
+name = "rg_session_security"
+version = "0.1.0"
+description = "Django session security: inactivity timeout middleware with JS ping-pong and single-session enforcement"
+readme = "README.md"
+authors = [
+    { name = "Raccoon Gang", email = "contact@raccoongang.com" },
+]
+requires-python = ">=3.12"
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Web Environment",
+    "Framework :: Django",
+    "Framework :: Django :: 5.0",
+    "Framework :: Django :: 6.0",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Internet :: WWW/HTTP :: Dynamic Content",
+    "Topic :: Security",
+]
+keywords = ["django", "session", "security", "inactivity", "timeout", "single-session"]
+dependencies = [
+    "django>=5.0",
+]
+
+[project.optional-dependencies]
+auditlog = [
+    "django-auditlog>=3.0",
+]
+dev = [
+    "pytest>=8.0",
+    "pytest-django>=4.8",
+    "pytest-cov>=4.1",
+    "ruff>=0.4",
+    "mypy>=1.10",
+    "django-stubs>=5.0",
+    "django-auditlog>=3.0",
+    "pre-commit>=3.7",
+]
+docs = [
+    "mkdocs-material>=9.5",
+    "mkdocs>=1.6",
+]
+all = [
+    "rg_session_security[dev]",
+    "rg_session_security[docs]",
+]
+
+[project.urls]
+Homepage = "https://gitlab.raccoongang.com/Duck-Team/projects/ksk-ki/rg-session-security"
+Repository = "https://gitlab.raccoongang.com/Duck-Team/projects/ksk-ki/rg-session-security"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.sdist]
+exclude = ["docs/"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["rg_session_security"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+extend-exclude = ["*/migrations/*"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "N", "W", "UP", "DJ"]
+
+[tool.mypy]
+python_version = "3.12"
+plugins = ["mypy_django_plugin.main"]
+strict = true
+
+[tool.django-stubs]
+django_settings_module = "tests.settings"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "tests.settings"
+python_files = ["test_*.py"]
+pythonpath = ["."]
+addopts = "-v --tb=short"

@@ -1,0 +1,12 @@
+{% load static session_security_tags %}
+{% if request|session_security_active %}
+{% include "rg_session_security/dialog.html" %}
+<script src="{% static "rg_session_security/script.js" %}"></script>
+<script>
+    new SessionSecurity({
+        pingUrl: "{% url "rg_session_security:ping" %}",
+        warnAfter: {{ request|warn_after }},
+        expireAfter: {{ request|expire_after }},
+    });
+</script>
+{% endif %}

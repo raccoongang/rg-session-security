@@ -1,0 +1,17 @@
+{% load i18n %}
+<div id="session_security_warning"
+     class="session-security"
+     aria-hidden="true"
+     aria-modal="true"
+     role="alertdialog"
+     aria-labelledby="session_security_title"
+     tabindex="-1">
+    <div class="session-security__overlay"></div>
+    <div class="session-security__modal">
+        <h3 id="session_security_title">
+            {% trans "Your session is about to expire" %}:
+            <span id="session_security_counter"></span> {% trans "seconds" %}
+        </h3>
+        <p>{% trans "Click or press any key to extend your session." %}</p>
+    </div>
+</div>
