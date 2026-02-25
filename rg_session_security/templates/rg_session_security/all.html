@@ -1,5 +1,6 @@
 {% load static session_security_tags %}
 {% if request|session_security_active %}
+<link rel="stylesheet" href="{% static "rg_session_security/style.css" %}">
 {% include "rg_session_security/dialog.html" %}
 <script src="{% static "rg_session_security/script.js" %}"></script>
 <script>

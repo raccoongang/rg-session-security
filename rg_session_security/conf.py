@@ -39,6 +39,7 @@ LOGOUT_ALL_SESSIONS (no prefix)
     When True, all sessions for the user are deleted on explicit logout.
     Default: True.
 """
+
 from __future__ import annotations
 
 from typing import Any

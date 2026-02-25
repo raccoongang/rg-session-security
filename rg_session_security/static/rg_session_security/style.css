@@ -1,0 +1,34 @@
+#session_security_warning {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    align-items: center;
+    justify-content: center;
+}
+
+#session_security_warning.session-security--visible {
+    display: flex;
+}
+
+.session-security__overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+}
+
+.session-security__modal {
+    position: relative;
+    z-index: 1;
+    background: #fff;
+    padding: 2rem;
+    border-radius: 0.5rem;
+    max-width: 420px;
+    width: 90%;
+    text-align: center;
+    box-shadow: 0 4px 24px rgba(0, 0, 0, 0.2);
+}
+
+.session-security__modal h3 {
+    margin-top: 0;
+}

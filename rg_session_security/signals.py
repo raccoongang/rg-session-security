@@ -1,4 +1,5 @@
 """Signal handlers for session enforcement and logout logging."""
+
 from __future__ import annotations
 
 import logging

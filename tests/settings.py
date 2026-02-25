@@ -1,4 +1,5 @@
 """Minimal Django settings for rg-session-security tests."""
+
 from __future__ import annotations
 
 SECRET_KEY = "test-secret-key-not-for-production"  # noqa: S105

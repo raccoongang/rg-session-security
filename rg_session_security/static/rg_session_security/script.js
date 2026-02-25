@@ -14,16 +14,24 @@
  *                   (default: mousemove, scroll, keyup, click, touch*)
  *   returnToUrl   — URL to redirect to on expiry; defaults to page reload
  */
+
+const ACTIVITY_EVENTS = [
+    // 'mousemove', // Too noisy
+    'scroll',
+    'keyup',
+    'click',
+    'touchstart',
+    'touchend',
+    'touchmove',
+    'visibilitychange',
+];
+
 class SessionSecurity {
     constructor(options) {
         this.pingUrl = options.pingUrl;
         this.warnAfter = options.warnAfter;
         this.expireAfter = options.expireAfter;
         this.returnToUrl = options.returnToUrl;
-        this.events = options.events || [
-            "mousemove", "scroll", "keyup", "click",
-            "touchstart", "touchend", "touchmove",
-        ];
 
         this.lastActivity = new Date();
         this.timeout = null;
@@ -35,7 +43,7 @@ class SessionSecurity {
         this._counterEl = document.getElementById("session_security_counter");
 
         this._boundActivity = this._activity.bind(this);
-        for (const event of this.events) {
+        for (const event of ACTIVITY_EVENTS) {
             document.addEventListener(event, this._boundActivity, { passive: true });
         }
 

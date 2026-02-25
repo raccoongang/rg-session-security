@@ -12,6 +12,7 @@ Install after AuthenticationMiddleware in settings.MIDDLEWARE::
 Behaviour is controlled via SESSION_SECURITY_* settings (see conf.py).
 Set SESSION_SECURITY_ENABLED = False to disable entirely.
 """
+
 from __future__ import annotations
 
 from datetime import UTC, datetime, timedelta
