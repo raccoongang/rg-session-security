@@ -54,6 +54,8 @@ DEFAULTS: dict[str, Any] = {
     "PASSIVE_URL_NAMES": [],
     "STAFF_ONLY": True,
     "INSECURE": False,
+    "SINGLE_USER_SESSION": True,
+    "LOGOUT_ALL_SESSIONS": True,
 }
 
 

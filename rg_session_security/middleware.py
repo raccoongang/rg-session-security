@@ -129,4 +129,7 @@ class SessionSecurityMiddleware:
     def _do_logout(self, request: HttpRequest) -> None:
         from django.contrib.auth import logout
 
+        from .signals import session_expired
+
+        session_expired.send(sender=self.__class__, user=request.user, request=request)
         logout(request)

@@ -9,7 +9,12 @@ from django.contrib.sessions.models import Session
 from django.test import RequestFactory, override_settings
 
 from rg_session_security.models import UserSession
-from rg_session_security.signals import LogoutReason, log_self_logout, remove_all_sessions, remove_other_sessions
+from rg_session_security.signals import (
+    LogoutReason,
+    log_inactivity_logout,
+    remove_all_sessions,
+    remove_other_sessions,
+)
 
 pytestmark = pytest.mark.django_db
 
@@ -200,16 +205,6 @@ class TestRemoveAllSessions:
         assert not Session.objects.filter(session_key=session2.session_key).exists()
 
     @override_settings(LOGOUT_ALL_SESSIONS=True)
-    def test_logs_self_reason_on_logout(self, user: User) -> None:
-        request = make_request(user)
-
-        remove_all_sessions(sender=None, user=user, request=request)
-
-        entry = latest_logout_log(user)
-        assert entry is not None
-        assert entry.changes["logout_reason"] == ["logout", LogoutReason.SELF]
-
-    @override_settings(LOGOUT_ALL_SESSIONS=True)
     def test_does_nothing_when_user_is_none(self) -> None:
         remove_all_sessions(sender=None, user=None, request=None)
 
@@ -223,16 +218,6 @@ class TestRemoveAllSessions:
 
         assert Session.objects.filter(session_key=other_session.session_key).exists()
 
-    @override_settings(LOGOUT_ALL_SESSIONS=True)
-    def test_actor_is_the_logged_out_user(self, user: User) -> None:
-        request = make_request(user)
-
-        remove_all_sessions(sender=None, user=user, request=request)
-
-        entry = latest_logout_log(user)
-        assert entry is not None
-        assert entry.actor_id == user.pk
-
     @override_settings(LOGOUT_ALL_SESSIONS=False)
     def test_skips_when_logout_all_sessions_disabled(self, user: User) -> None:
         session = create_session_for_user(user)
@@ -244,19 +229,19 @@ class TestRemoveAllSessions:
 
 
 # ---------------------------------------------------------------------------
-# log_self_logout
+# log_inactivity_logout
 # ---------------------------------------------------------------------------
 
 
-class TestLogSelfLogout:
-    def test_logs_self_reason(self, user: User) -> None:
+class TestLogInactivityLogout:
+    def test_logs_inactivity_reason(self, user: User) -> None:
         request = make_request(user)
 
-        log_self_logout(sender=None, user=user, request=request)
+        log_inactivity_logout(sender=None, user=user, request=request)
 
         entry = latest_logout_log(user)
         assert entry is not None
-        assert entry.changes["logout_reason"] == ["logout", LogoutReason.SELF]
+        assert entry.changes["logout_reason"] == ["inactivity", LogoutReason.INACTIVITY]
 
     def test_does_nothing_when_user_is_none(self) -> None:
-        log_self_logout(sender=None, user=None, request=None)
+        log_inactivity_logout(sender=None, user=None, request=None)

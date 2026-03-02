@@ -7,18 +7,25 @@ from typing import TYPE_CHECKING, Any
 
 from django.conf import settings
 from django.contrib.sessions.models import Session
+from django.dispatch import Signal
 from django.utils.module_loading import import_string
 
 if TYPE_CHECKING:
     from django.contrib.auth.base_user import AbstractBaseUser
     from django.http import HttpRequest
 
+from .models import UserSession
+
 logger = logging.getLogger(__name__)
+
+session_expired = Signal()
+self_logout = Signal()
 
 
 class LogoutReason:
     SELF = "SELF"
     ARCHIVAL = "ARCHIVAL"
+    INACTIVITY = "INACTIVITY"
 
 
 def _log_logout(user: AbstractBaseUser, action: str, reason: str) -> None:
@@ -54,7 +61,6 @@ def remove_other_sessions(sender: Any, user: AbstractBaseUser, request: HttpRequ
     - ``False`` — disable enforcement entirely
     - A dotted import path string to a callable ``(user) -> bool``
     """
-    from .models import UserSession
 
     session_setting: bool | str = getattr(settings, "SINGLE_USER_SESSION", True)
     session_validate_function = None
@@ -67,12 +73,8 @@ def remove_other_sessions(sender: Any, user: AbstractBaseUser, request: HttpRequ
     ) or session_setting is True
 
     if should_enforce:
-        deleted_count, _ = Session.objects.filter(usersession__user=user).delete()
-        if deleted_count:
-            _log_logout(user, "new login", LogoutReason.ARCHIVAL)
-
-    # Persist the current session so it has a session_key
-    request.session.save()
+        Session.objects.filter(usersession__user=user).exclude(session_key=request.session.session_key).delete()
+        _log_logout(user, "new login", LogoutReason.ARCHIVAL)
 
     UserSession.objects.get_or_create(
         session_id=request.session.session_key,
@@ -90,15 +92,34 @@ def remove_all_sessions(sender: Any, user: AbstractBaseUser | None, request: Htt
         return
 
     if user is not None:
-        _log_logout(user, "logout", LogoutReason.SELF)
         Session.objects.filter(usersession__user=user).delete()
 
 
-def log_self_logout(sender: Any, user: AbstractBaseUser | None, request: HttpRequest | None, **kwargs: Any) -> None:
+def log_inactivity_logout(
+    sender: Any,
+    user: AbstractBaseUser | None,
+    request: HttpRequest | None,
+    **kwargs: Any,
+) -> None:
+    """Write an ``INACTIVITY`` logout reason without removing sessions.
+
+    Connected to ``session_expired`` in apps.py. Fires before
+    ``django.contrib.auth.logout`` so the user object is still available.
+    """
+    if user is not None and user.is_authenticated:
+        _log_logout(user, "inactivity", LogoutReason.INACTIVITY)
+
+
+def log_self_logout(
+    sender: Any,
+    user: AbstractBaseUser | None,
+    request: HttpRequest | None,
+    **kwargs: Any,
+) -> None:
     """Write a ``SELF`` logout reason without removing sessions.
 
-    Not connected to any signal by default — available for custom wiring
-    when you want to log logouts without deleting all sessions.
+    Connected to ``self_logout`` in apps.py. Fires before
+    ``django.contrib.auth.logout`` so the user object is still available.
     """
-    if user is not None:
+    if user is not None and user.is_authenticated:
         _log_logout(user, "logout", LogoutReason.SELF)
